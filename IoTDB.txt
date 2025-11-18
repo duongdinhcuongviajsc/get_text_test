@@ -1,0 +1,84 @@
+sudo apt update
+sudo apt install openjdk-11-jdk -y
+
+java -version
+
+cd /opt
+sudo mkdir iotdb
+sudo chmod 777 /opt/iotdb
+cd /opt/iotdb
+
+wget https://dlcdn.apache.org/iotdb/2.0.5/apache-iotdb-2.0.5-all-bin.zip
+
+sudo apt install unzip -y
+unzip apache-iotdb-2.0.5-all-bin.zip
+
+mv apache-iotdb-2.0.5-all-bin iotdb
+cd iotdb
+
+nano conf/iotdb-engine.properties
+
+# Port của IoTDB
+rpc_port=6667
+
+# Data folder
+data_dirs=/opt/iotdb/iotdb/data
+
+# Thư mục log
+system_dir=/opt/iotdb/iotdb/system
+wal_dirs=/opt/iotdb/iotdb/wal
+
+cd /opt/iotdb/iotdb/sbin
+sudo apt install dos2unix -y
+dos2unix *.sh
+chmod +x *.sh
+./start-standalone.sh
+
+
+IoTDB is running now!
+
+cd /opt/iotdb/iotdb/sbin
+./start-cli.sh
+
+IoTDB> 
+
+SHOW STORAGE GROUP;
+
+SET STORAGE GROUP TO root.sg1;
+
+sudo nano /etc/systemd/system/iotdb.service
+
+
+
+[Unit]
+Description=Apache IoTDB 2.x Standalone
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/iotdb/iotdb/sbin
+ExecStart=/opt/iotdb/iotdb/sbin/start-standalone.sh
+ExecStop=/opt/iotdb/iotdb/sbin/stop-standalone.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+
+
+
+
+sudo systemctl daemon-reload
+sudo systemctl enable iotdb
+sudo systemctl start iotdb
+
+sudo journalctl -u iotdb -f
+
+sudo ufw allow 6667
+sudo ufw reload
+
+
+Vao CLI: 
+cd /opt/iotdb/iotdb/sbin
+./start-standalone.sh
+./start-cli.sh

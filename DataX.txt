@@ -1,0 +1,27 @@
+
+cd /opt
+git clone https://github.com/wgzhao/datax.git datax3
+cd datax3
+
+git checkout 3.2.3
+
+sudo nano /etc/maven/settings.xml
+
+<settings>
+  <mirrors>
+    <mirror>
+      <id>central</id>
+      <name>Central Repo</name>
+      <url>https://repo1.maven.org/maven2/</url>
+      <mirrorOf>*</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>
+
+mvn clean package
+mvn package assembly:single
+
+target/datax/datax-3.2.x/
+
+cd target/datax/datax-3.2.x
+python3 bin/datax.py job/job.json
